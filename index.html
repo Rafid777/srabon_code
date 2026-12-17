@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ACS — Course Catalog &amp; Online Classroom</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Top Navigation Bar -->
+  <header class="navbar" role="banner">
+    <div class="container navbar-inner">
+      <div class="navbar-left">
+        <a href="#home" class="brand" id="brandHomeLink" aria-label="ACS Home">
+          <span class="brand-wordmark">ACS</span>
+          <span class="brand-arrow" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M7 17L17 7" />
+              <path d="M8 7h9v9" />
+            </svg>
+          </span>
+        </a>
+
+        <nav class="nav-links" id="primaryNav" aria-label="Primary navigation">
+          <button type="button" class="nav-link active" data-nav="home">Home</button>
+          <button type="button" class="nav-link" data-nav="shop">ACS Shop</button>
+          <button type="button" class="nav-link" data-nav="teachers">Teachers</button>
+          <button type="button" class="nav-link" data-nav="enroll">How to enroll</button>
+        </nav>
+      </div>
+
+      <div class="navbar-right">
+        <button type="button" class="btn btn-primary btn-add-cta" id="openAddModalBtn">
+          <svg class="icon-sm" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <path d="M10 4v12M4 10h12" stroke-linecap="round" />
+          </svg>
+          <span>Add Course / Video</span>
+        </button>
+
+        <button
+          type="button"
+          class="mobile-menu-btn"
+          id="mobileMenuBtn"
+          aria-label="Toggle navigation menu"
+          aria-expanded="false"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div class="mobile-nav-drawer" id="mobileNavDrawer" hidden>
+      <button type="button" class="mobile-nav-link active" data-nav="home">Home</button>
+      <button type="button" class="mobile-nav-link" data-nav="shop">ACS Shop</button>
+      <button type="button" class="mobile-nav-link" data-nav="teachers">Teachers</button>
+      <button type="button" class="mobile-nav-link" data-nav="enroll">How to enroll</button>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <!-- ==================== 1. CATALOG VIEW ==================== -->
+    <section id="catalogView" class="catalog-view">
+      <div class="catalog-hero">
+        <div class="container catalog-hero-inner">
+          <div>
+            <span class="hero-eyebrow">Academic &amp; Admission Directory</span>
+            <h1 class="hero-title">Structured Courses &amp; Video Classes</h1>
+            <p class="hero-subtitle">
+              Browse batches by exam and subject, expand class playlists right on the card, and track your completed lectures inside the classroom.
+            </p>
+          </div>
+          <div class="hero-stats" id="heroStats" aria-label="Catalog summary">
+            <!-- Filled dynamically -->
+          </div>
+        </div>
+      </div>
+
+      <div class="container catalog-container">
+        <!-- Search & Sort Toolbar -->
+        <div class="toolbar">
+          <div class="search-box">
+            <svg class="search-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+              <circle cx="9" cy="9" r="6" />
+              <path d="M13.5 13.5L17 17" stroke-linecap="round" />
+            </svg>
+            <input
+              type="text"
+              id="searchInput"
+              class="search-input"
+              placeholder="Search by course title, teacher, subject, or class video..."
+              autocomplete="off"
+              aria-label="Search courses and videos"
+            />
+            <button
+              type="button"
+              id="clearSearchBtn"
+              class="search-clear-btn"
+              aria-label="Clear search"
+              hidden
+            >
+              &times;
+            </button>
+            <kbd class="search-kbd" id="searchKbdHint" title="Press / to focus search">/</kbd>
+          </div>
+
+          <div class="toolbar-right">
+            <button type="button" class="btn btn-outline mobile-filter-toggle" id="mobileFilterToggle">
+              <svg class="icon-sm" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <path d="M3 5h14M6 10h8M8 15h4" stroke-linecap="round" />
+              </svg>
+              Filters
+            </button>
+
+            <label class="sort-control" for="sortSelect">
+              <span class="sort-label">Sort:</span>
+              <select id="sortSelect" class="sort-select">
+                <option value="recommended">Recommended</option>
+                <option value="most-videos">Most Videos</option>
+                <option value="newest">Newest</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <!-- Horizontal Batch Filter Chips -->
+        <div class="batch-chips-wrap" role="region" aria-label="Batch filter">
+          <div class="batch-chips" id="batchChips">
+            <!-- Filled dynamically -->
+          </div>
+        </div>
+
+        <!-- Two-Column Catalog Layout -->
+        <div class="catalog-layout">
+          <!-- Left Sidebar Filter Panel -->
+          <aside class="filter-sidebar" id="filterSidebar" aria-label="Course filters">
+            <div class="sidebar-header-mobile">
+              <h2>Filters</h2>
+              <button type="button" class="btn-icon" id="closeSidebarBtn" aria-label="Close filters">&times;</button>
+            </div>
+
+            <div class="filter-card">
+              <div class="filter-card-header">
+                <h2 class="filter-heading">Exam</h2>
+              </div>
+              <div class="exam-options" id="examFilterList" role="radiogroup" aria-label="Filter by exam">
+                <!-- Filled dynamically -->
+              </div>
+            </div>
+
+            <div class="filter-card">
+              <div class="filter-card-header">
+                <h2 class="filter-heading">Subject</h2>
+              </div>
+              <div class="subject-pills" id="subjectFilterList">
+                <!-- Filled dynamically -->
+              </div>
+            </div>
+
+            <button type="button" class="btn btn-outline btn-reset-filters" id="resetFiltersBtn" hidden>
+              Reset all filters
+            </button>
+          </aside>
+
+          <!-- Course Grid Area -->
+          <div class="catalog-main">
+            <div class="results-bar">
+              <p class="results-count" id="resultsCount">Showing 0 courses</p>
+              <div class="active-filters-summary" id="activeFiltersSummary"></div>
+            </div>
+
+            <div class="course-grid" id="courseGrid">
+              <!-- Course cards rendered dynamically -->
+            </div>
+
+            <div class="empty-state" id="emptyCatalogState" hidden>
+              <div class="empty-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                  <circle cx="11" cy="11" r="7" />
+                  <path d="M20 20l-3.5-3.5" stroke-linecap="round" />
+                </svg>
+              </div>
+              <h3>No matching courses found</h3>
+              <p>Try adjusting your search query or clearing your batch, exam, and subject filters.</p>
+              <button type="button" class="btn btn-primary" id="emptyResetBtn">Show all courses</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. CLASSROOM VIDEO PLAYER VIEW ==================== -->
+    <section id="classroomView" class="classroom-view" hidden>
+      <div class="classroom-topbar">
+        <div class="container classroom-topbar-inner">
+          <button type="button" class="btn-back" id="backToCatalogBtn">
+            <svg class="icon-sm" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12.5 4.5L7 10l5.5 5.5" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            Back to Catalog
+          </button>
+
+          <div class="classroom-course-crumb">
+            <span class="badge badge-batch" id="classroomBatchBadge"></span>
+            <span class="badge badge-subject" id="classroomSubjectBadge"></span>
+            <span class="classroom-course-name" id="classroomCourseName"></span>
+          </div>
+
+          <button type="button" class="btn btn-outline btn-sm" id="classroomAddVideoBtn">
+            + Add Video to Course
+          </button>
+        </div>
+      </div>
+
+      <div class="container classroom-container">
+        <div class="classroom-grid">
+          <!-- Main Video Player Column -->
+          <div class="player-column">
+            <div class="player-aspect-box" id="playerAspectBox">
+              <iframe
+                id="youtubeIframe"
+                class="player-iframe"
+                title="Course video player"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                referrerpolicy="strict-origin-when-cross-origin"
+                allowfullscreen
+              ></iframe>
+              <div class="player-fallback" id="playerFallback" hidden>
+                <p id="playerFallbackMsg">No video selected or invalid YouTube URL.</p>
+              </div>
+            </div>
+
+            <div class="player-meta-card">
+              <div class="player-meta-top">
+                <div class="player-badges">
+                  <span class="class-number-pill" id="classroomClassNumber">Class 1 of 4</span>
+                  <span class="duration-pill" id="classroomDuration">00:00</span>
+                </div>
+                <a
+                  id="watchOnYoutubeLink"
+                  class="youtube-ext-link"
+                  href="#"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  hidden
+                >
+                  Open on YouTube &nearr;
+                </a>
+              </div>
+
+              <h1 class="player-video-title" id="classroomVideoTitle">Video Title</h1>
+              <p class="player-teacher-line" id="classroomTeacherLine"></p>
+              <p class="player-course-desc" id="classroomCourseDesc"></p>
+
+              <div class="player-actions">
+                <button type="button" class="btn btn-complete" id="markCompleteBtn">
+                  <svg class="icon-sm" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                    <path d="M4.5 10.5l3.5 3.5 7.5-8" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                  <span id="markCompleteText">Mark Complete</span>
+                </button>
+
+                <div class="player-nav-btns">
+                  <button type="button" class="btn btn-outline" id="prevVideoBtn">
+                    &larr; Previous
+                  </button>
+                  <button type="button" class="btn btn-primary" id="nextVideoBtn">
+                    Next &rarr;
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right-hand Playlist Sidebar -->
+          <aside class="playlist-sidebar" aria-label="Course playlist">
+            <div class="playlist-header">
+              <div>
+                <h2 class="playlist-title">Course Playlist</h2>
+                <p class="playlist-progress-text" id="playlistProgressText">0 / 0 classes completed</p>
+              </div>
+              <span class="playlist-percent" id="playlistPercentBadge">0%</span>
+            </div>
+
+            <div class="progress-track" aria-hidden="true">
+              <div class="progress-fill" id="playlistProgressBar" style="width: 0%"></div>
+            </div>
+
+            <div class="playlist-items" id="playlistItems">
+              <!-- Playlist items rendered dynamically -->
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. ACS SHOP VIEW ==================== -->
+    <section id="shopView" class="secondary-view" hidden>
+      <div class="container secondary-container">
+        <div class="secondary-header">
+          <div>
+            <span class="hero-eyebrow">Official Study Materials</span>
+            <h1>ACS Shop — Books &amp; Practice Kits</h1>
+            <p>Printed question banks, formula compendiums, and OMR test bundles synced with our video classes.</p>
+          </div>
+          <button type="button" class="btn btn-outline" data-nav="home">&larr; Back to Courses</button>
+        </div>
+        <div class="shop-grid" id="shopGrid">
+          <!-- Rendered from acsShopItems -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. TEACHERS VIEW ==================== -->
+    <section id="teachersView" class="secondary-view" hidden>
+      <div class="container secondary-container">
+        <div class="secondary-header">
+          <div>
+            <span class="hero-eyebrow">Academic Faculty</span>
+            <h1>ACS Instructors &amp; Mentors</h1>
+            <p>Click any instructor below to view and filter their active courses in the catalog.</p>
+          </div>
+          <button type="button" class="btn btn-outline" data-nav="home">&larr; Back to Courses</button>
+        </div>
+        <div class="teachers-grid" id="teachersGrid">
+          <!-- Rendered dynamically from active courses -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. HOW TO ENROLL VIEW ==================== -->
+    <section id="enrollView" class="secondary-view" hidden>
+      <div class="container secondary-container">
+        <div class="secondary-header">
+          <div>
+            <span class="hero-eyebrow">Quick Start Guide</span>
+            <h1>How to Enroll &amp; Learn on ACS</h1>
+            <p>Start watching academic and admission classes in four simple steps.</p>
+          </div>
+          <button type="button" class="btn btn-outline" data-nav="home">&larr; Browse Courses</button>
+        </div>
+
+        <div class="enroll-steps-grid">
+          <article class="enroll-step-card">
+            <span class="step-num">01</span>
+            <h3>Find Your Batch &amp; Subject</h3>
+            <p>Use the top batch chips (e.g., HSC 28, HSC 27, SSC 27), left-side Exam and Subject filters, or press <kbd>/</kbd> to search any course or lecture.</p>
+          </article>
+          <article class="enroll-step-card">
+            <span class="step-num">02</span>
+            <h3>Preview the Class List</h3>
+            <p>Click <strong>Show classes &amp; videos</strong> on any course card to inspect the full lecture breakdown and durations before entering the classroom.</p>
+          </article>
+          <article class="enroll-step-card">
+            <span class="step-num">03</span>
+            <h3>Watch &amp; Track Progress</h3>
+            <p>Click <strong>Course details &rarr;</strong> or any individual lecture to open the distraction-free 16:9 classroom player and mark completed classes.</p>
+          </article>
+          <article class="enroll-step-card">
+            <span class="step-num">04</span>
+            <h3>Add Custom Courses or Videos</h3>
+            <p>Use <strong>+ Add Course / Video</strong> anytime to attach YouTube lecture links or create a new batch course—saved automatically in your browser.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== ADD COURSE / VIDEO MODAL ==================== -->
+  <div class="modal-backdrop" id="addModalBackdrop" hidden>
+    <div
+      class="modal"
+      id="addModal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="addModalTitle"
+    >
+      <div class="modal-header">
+        <div>
+          <h2 id="addModalTitle">Add Course or Video</h2>
+          <p class="modal-subtitle">Changes are saved to your browser automatically.</p>
+        </div>
+        <button type="button" class="btn-icon" id="closeAddModalBtn" aria-label="Close modal">&times;</button>
+      </div>
+
+      <div class="modal-tabs" role="tablist">
+        <button
+          type="button"
+          class="modal-tab active"
+          role="tab"
+          aria-selected="true"
+          data-tab="add-video"
+          id="tabBtnAddVideo"
+        >
+          Add Video to Course
+        </button>
+        <button
+          type="button"
+          class="modal-tab"
+          role="tab"
+          aria-selected="false"
+          data-tab="create-course"
+          id="tabBtnCreateCourse"
+        >
+          Create New Course
+        </button>
+      </div>
+
+      <!-- Tab 1: Add Video to Course -->
+      <form id="addVideoForm" class="modal-form" novalidate>
+        <div class="form-group">
+          <label for="videoCourseSelect">Select Course <span class="req">*</span></label>
+          <select id="videoCourseSelect" required></select>
+        </div>
+
+        <div class="form-group">
+          <label for="videoTitleInput">Class / Video Title <span class="req">*</span></label>
+          <input
+            type="text"
+            id="videoTitleInput"
+            placeholder="e.g., Lecture 05: Gauss's Law & Electric Flux"
+            required
+          />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group form-group-grow">
+            <label for="videoUrlInput">YouTube URL <span class="req">*</span></label>
+            <input
+              type="url"
+              id="videoUrlInput"
+              placeholder="https://www.youtube.com/watch?v=... or https://youtu.be/..."
+              required
+            />
+            <p class="field-hint" id="videoUrlHint">Supports watch, youtu.be share, shorts, live, and embed URLs.</p>
+          </div>
+
+          <div class="form-group form-group-duration">
+            <label for="videoDurationInput">Duration <span class="req">*</span></label>
+            <input
+              type="text"
+              id="videoDurationInput"
+              placeholder="42:15"
+              value="35:00"
+              required
+            />
+          </div>
+        </div>
+
+        <p class="form-error" id="addVideoError" hidden></p>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" id="cancelAddVideoBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Add Video</button>
+        </div>
+      </form>
+
+      <!-- Tab 2: Create New Course -->
+      <form id="createCourseForm" class="modal-form" hidden novalidate>
+        <div class="form-group">
+          <label for="courseTitleInput">Course Title <span class="req">*</span></label>
+          <input
+            type="text"
+            id="courseTitleInput"
+            placeholder="e.g., HSC 28 Physics — Thermodynamics & Optics"
+            required
+          />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="courseBatchInput">Batch <span class="req">*</span></label>
+            <input
+              type="text"
+              id="courseBatchInput"
+              list="batchSuggestions"
+              placeholder="e.g., HSC 28"
+              required
+            />
+            <datalist id="batchSuggestions">
+              <option value="HSC 28"></option>
+              <option value="HSC 27"></option>
+              <option value="SSC 27"></option>
+              <option value="Admission 26"></option>
+            </datalist>
+          </div>
+
+          <div class="form-group">
+            <label for="courseExamSelect">Exam <span class="req">*</span></label>
+            <select id="courseExamSelect" required>
+              <option value="HSC">HSC</option>
+              <option value="SSC">SSC</option>
+              <option value="Others">Others</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="courseSubjectInput">Subject <span class="req">*</span></label>
+            <input
+              type="text"
+              id="courseSubjectInput"
+              list="subjectSuggestions"
+              placeholder="e.g., Physics"
+              required
+            />
+            <datalist id="subjectSuggestions">
+              <option value="Physics"></option>
+              <option value="Chemistry"></option>
+              <option value="Higher Math"></option>
+              <option value="Biology"></option>
+              <option value="ICT"></option>
+              <option value="English"></option>
+            </datalist>
+          </div>
+
+          <div class="form-group">
+            <label for="courseTeacherInput">Teacher / Faculty <span class="req">*</span></label>
+            <input
+              type="text"
+              id="courseTeacherInput"
+              placeholder="e.g., Apar Chinmoy"
+              required
+            />
+          </div>
+        </div>
+
+        <p class="form-error" id="createCourseError" hidden></p>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" id="cancelCreateCourseBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Create Course</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
